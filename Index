@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --bg1: #fff3c4;
+  --bg2: #ffd59e;
+  --text: #333;
+  --card: #ffffffcc;
+  --btn: #ff5722;
+  --btn-hover: #e64a19;
+  --marquee: linear-gradient(90deg,#ff1744,#ffea00,#00e5ff,#ff1744);
+}
+
+body.dark {
+  --bg1: #0f2027;
+  --bg2: #203a43;
+  --text: #f5f5f5;
+  --card: #00000055;
+  --btn: #ff9800;
+  --btn-hover: #fb8c00;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg,var(--bg1),var(--bg2));
+  color: var(--text);
+  overflow-x: hidden;
+  transition: background 0.6s,color 0.6s;
+}
+
+.center {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  text-align: center;
+  animation: fadeIn 0.9s ease;
+}
+
+h1 {
+  font-size: clamp(1.8rem,6vw,3rem);
+}
+
+input {
+  padding: 14px;
+  width: 100%;
+  max-width: 280px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  margin-top: 20px;
+  font-size: 1rem;
+}
+
+button {
+  margin-top: 15px;
+  padding: 12px 28px;
+  border-radius: 30px;
+  border: none;
+  font-size: 1rem;
+  background: var(--btn);
+  color: white;
+  cursor: pointer;
+  transition: transform .2s,background .3s;
+}
+
+button:hover {
+  background: var(--btn-hover);
+  transform: scale(1.05);
+}
+
+.hidden { display:none; }
+
+#countdown {
+  font-size: 1.3rem;
+  margin-top: 15px;
+}
+
+.quote {
+  max-width: 520px;
+  margin-top: 20px;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.share-btn {
+  background:#25D366;
+}
+
+.share-btn:hover {
+  background:#1da851;
+}
+
+/* 🌙 Toggle */
+.toggle {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background: var(--card);
+  border-radius: 50%;
+  padding: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+/* 🎊 Confetti */
+.confetti {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  top: -10px;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+/* 🎆 Fireworks */
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 🌟 Marquee */
+.marquee {
+  position: fixed;
+  bottom: 10px;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.marquee span {
+  display: inline-block;
+  padding:10%;
+  font-size: clamp(1rem,4vw,1.4rem,3.4vw);
+  font-weight: bold;
+  background: var(--marquee);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: marquee 10s linear infinite, glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px gold; }
+  to { text-shadow: 0 0 20px cyan; }
+}
+
+@keyframes fadeIn {
+  from { opacity:0; transform: translateY(20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<!-- 🔊 Audio -->
+<audio id="music" src="music.mp3" loop></audio>
+<audio id="fireSound" src="firework.mp3"></audio>
+
+<div class="toggle" onclick="toggleTheme()">🌙</div>
+
+<!-- PAGE 1 -->
+<div class="center" id="page1">
+  <h1>🎆 Welcome 🎆</h1>
+  <p>Enter your name</p>
+  <input id="nameInput" placeholder="Your name">
+  <button onclick="goNext()">Continue</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="center hidden" id="page2">
+  <h1 id="greeting"></h1>
+  <div id="countdown"></div>
+  <p class="quote">
+    "May the New Year bring happiness, success, and peace."
+  </p>
+  <button class="share-btn" onclick="shareWhatsApp()">📤 Share on WhatsApp</button>
+</div>
+
+<div class="marquee">
+  <span>✨ Thank you Abhishek ✨</span>
+</div>
+
+<script>
+const page1 = document.getElementById("page1");
+const page2 = document.getElementById("page2");
+const greeting = document.getElementById("greeting");
+const countdown = document.getElementById("countdown");
+const music = document.getElementById("music");
+const fireSound = document.getElementById("fireSound");
+
+const nextYear = new Date().getFullYear() + 1;
+const newYearDate = new Date(`January 1, ${nextYear} 00:00:00`).getTime();
+let currentName = "";
+
+function goNext(nameFromUrl) {
+  const name = nameFromUrl || nameInput.value.trim();
+  if(!name) return alert("Enter your name");
+
+  currentName = name;
+  page1.classList.add("hidden");
+  page2.classList.remove("hidden");
+  greeting.textContent = `${name}, Happy New Year ${nextYear}! 🎉`;
+
+  startCountdown();
+  startConfetti();
+  startFireworks();
+  music.play().catch(()=>{});
+}
+
+function shareWhatsApp(){
+  const link = `${location.origin}${location.pathname}?name=${encodeURIComponent(currentName)}`;
+  const text = `🎉 ${currentName} wishes you Happy New Year ${nextYear}! 🎆\n${link}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
+}
+
+function startCountdown(){
+  setInterval(()=>{
+    const diff = newYearDate - Date.now();
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor(diff/3600000)%24;
+    const m = Math.floor(diff/60000)%60;
+    const s = Math.floor(diff/1000)%60;
+    countdown.textContent = `${d}d ${h}h ${m}m ${s}s`;
+  },1000);
+}
+
+function startConfetti(){
+  for(let i=0;i<80;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.backgroundColor=`hsl(${Math.random()*360},100%,50%)`;
+    c.style.animationDuration=Math.random()*3+2+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),5000);
+  }
+}
+
+/* 🎆 Fireworks */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+resize();
+window.onresize=resize;
+
+function resize(){
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+}
+
+let particles=[];
+function startFireworks(){
+  setInterval(()=>{
+    fireSound.currentTime=0;
+    fireSound.play().catch(()=>{});
+    const x=Math.random()*canvas.width;
+    const y=Math.random()*canvas.height/2;
+    for(let i=0;i<40;i++){
+      const a=Math.random()*Math.PI*2;
+      const s=Math.random()*4+1;
+      particles.push({x,y,dx:Math.cos(a)*s,dy:Math.sin(a)*s,life:50});
+    }
+  },1000);
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.x+=p.dx;
+    p.y+=p.dy;
+    p.life--;
+    ctx.fillStyle=`hsl(${Math.random()*360},100%,50%)`;
+    ctx.fillRect(p.x,p.y,3,3);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* 🌙 Theme */
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+}
+
+/* URL auto-load */
+const params=new URLSearchParams(location.search);
+if(params.get("name")) goNext(params.get("name"));
+</script>
+
+</body>
+</html>
